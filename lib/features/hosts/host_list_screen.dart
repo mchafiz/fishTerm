@@ -45,7 +45,6 @@ class HostListScreen extends ConsumerWidget {
     );
   }
 
-  // ponytail: connect wired in Task 8 when session provider is available
   Future<void> _connect(BuildContext ctx, WidgetRef ref, Host host) async {
     ctx.push('/terminal', extra: host);
   }

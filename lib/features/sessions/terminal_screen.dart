@@ -1,17 +1,79 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:xterm/xterm.dart';
+import '../hosts/host.dart';
 import '../keyboard/keyboard_bar.dart';
 import 'session_provider.dart';
 import 'session_state.dart';
 
-class TerminalScreen extends ConsumerWidget {
-  const TerminalScreen({super.key});
+class TerminalScreen extends ConsumerStatefulWidget {
+  final Host? connectHost;
+  const TerminalScreen({super.key, this.connectHost});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TerminalScreen> createState() => _TerminalScreenState();
+}
+
+class _TerminalScreenState extends ConsumerState<TerminalScreen> {
+  bool _connecting = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.connectHost != null) {
+      _openSession(widget.connectHost!);
+    }
+  }
+
+  Future<void> _openSession(Host host) async {
+    setState(() { _connecting = true; _error = null; });
+    try {
+      await ref.read(sessionNotifierProvider.notifier).openSession(host);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _connecting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final sessions = ref.watch(sessionNotifierProvider);
     final activeIdx = ref.watch(activeTabIndexProvider);
+
+    if (_connecting) {
+      return const Scaffold(
+        body: Center(child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('Connecting...'),
+          ],
+        )),
+      );
+    }
+
+    if (_error != null) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error, color: Colors.red, size: 48),
+              const SizedBox(height: 16),
+              Text(_error!, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Back'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     if (sessions.isEmpty) {
       return const Scaffold(body: Center(child: Text('No active sessions')));
@@ -26,15 +88,11 @@ class TerminalScreen extends ConsumerWidget {
           children: [
             _TabBar(sessions: sessions, activeIdx: activeIdx, ref: ref),
             Expanded(child: _TerminalView(session: current)),
-            KeyboardBar(onKeyTap: (key) => _injectText(current, key)),
+            KeyboardBar(onKeyTap: (key) => current.terminal.textInput(key)),
           ],
         ),
       ),
     );
-  }
-
-  void _injectText(SessionState session, String text) {
-    session.terminal.textInput(text);
   }
 }
 
