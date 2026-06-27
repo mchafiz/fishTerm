@@ -28,6 +28,13 @@ class SettingsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/settings/keyboard-layout'),
           ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.import_export),
+            title: const Text('Import / Export'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/import-export'),
+          ),
         ],
       ),
     );

@@ -6,6 +6,7 @@ import '../features/hosts/host_list_screen.dart';
 import '../features/sessions/terminal_screen.dart';
 import '../features/settings/keyboard_layout_screen.dart';
 import '../features/settings/macros_screen.dart';
+import '../features/settings/import_export_screen.dart';
 import '../features/settings/settings_screen.dart';
 
 final appRouter = GoRouter(
@@ -42,6 +43,10 @@ final appRouter = GoRouter(
         GoRoute(
           path: 'keyboard-layout',
           builder: (_, __) => const KeyboardLayoutScreen(),
+        ),
+        GoRoute(
+          path: 'import-export',
+          builder: (_, __) => const ImportExportScreen(),
         ),
       ],
     ),
