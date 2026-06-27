@@ -1,0 +1,34 @@
+name: fishterm
+description: iOS SSH terminal client for DevOps/SysAdmin
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dartssh2: ^2.9.0
+  xterm: ^4.0.0
+  flutter_secure_storage: ^9.2.2
+  local_auth: ^2.3.0
+  flutter_riverpod: ^2.5.1
+  go_router: ^13.2.5
+  uuid: ^4.4.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700
+  assets:
+    - assets/fonts/
